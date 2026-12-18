@@ -135,7 +135,14 @@ const pageTitle = title
                       href={`/${lang}/software/${sw.slug}/`}
                       aria-current={path === `software/${sw.slug}` ? 'page' : undefined}
                     >
-                      <span class="tool-icon-frame small" aria-hidden="true">
+                      <span
+                        class:list={[
+                          'tool-icon-frame',
+                          'small',
+                          { 'emblem-light': sw.emblemLight },
+                        ]}
+                        aria-hidden="true"
+                      >
                         <img
                           src={sw.icon}
                           width="36"
@@ -279,7 +286,10 @@ const pageTitle = title
                     href={`/${lang}/software/${sw.slug}/`}
                     aria-current={path === `software/${sw.slug}` ? 'page' : undefined}
                   >
-                    <span class="tool-icon-frame xs" aria-hidden="true">
+                    <span
+                      class:list={['tool-icon-frame', 'xs', { 'emblem-light': sw.emblemLight }]}
+                      aria-hidden="true"
+                    >
                       <img
                         src={sw.icon}
                         width="20"

@@ -19,6 +19,7 @@ test('all bilingual pages render without horizontal overflow or browser errors',
       'research/',
       'publications/',
       'software/',
+      'software/astrokit/',
       'software/pulsarbar/',
       'photography/',
       'about/',
@@ -38,6 +39,7 @@ test('all bilingual pages render without horizontal overflow or browser errors',
         route === 'research/' ||
         route === 'photography/' ||
         route === 'software/' ||
+        route === 'software/astrokit/' ||
         route === 'software/pulsarbar/'
       ) {
         await page.evaluate(async () => {
@@ -48,7 +50,7 @@ test('all bilingual pages render without horizontal overflow or browser errors',
         await page.waitForFunction(() =>
           [
             ...document.querySelectorAll<HTMLImageElement>(
-              '.hero-portrait img, .photo-card img, .software-shot img, .figure-plate img, .plinth-shots img, .diptych-frame img, main .tool-icon-frame img',
+              '.hero-portrait img, .photo-card img, .software-shot img, .software-banner img, .figure-plate img, .plinth-shots img, .diptych-frame img, main .tool-icon-frame img',
             ),
           ].every((img) => img.complete && img.naturalWidth > 0),
         );
@@ -143,6 +145,7 @@ test('narrow screens, tablet, and enlarged text remain within the viewport', asy
       '/zh/',
       '/en/research/',
       '/en/software/',
+      '/en/software/astrokit/',
       '/zh/software/pulsarbar/',
       '/zh/about/',
     ]) {
@@ -154,7 +157,12 @@ test('narrow screens, tablet, and enlarged text remain within the viewport', asy
     }
   }
   await page.setViewportSize({ width: 390, height: 1000 });
-  for (const route of ['/zh/', '/zh/software/', '/zh/software/pulsarbar/']) {
+  for (const route of [
+    '/zh/',
+    '/zh/software/',
+    '/zh/software/astrokit/',
+    '/zh/software/pulsarbar/',
+  ]) {
     await page.goto(route);
     await page.addStyleTag({ content: 'html { font-size: 200%; }' });
     expect(
@@ -190,6 +198,7 @@ test('main pages meet automated accessibility checks in both day and night modes
       '/zh/research/',
       '/en/publications/',
       '/zh/software/',
+      '/en/software/astrokit/',
       '/en/software/pulsarbar/',
       '/zh/photography/',
       '/zh/about/',
@@ -251,6 +260,7 @@ test('software dropdown supports hover, click, escape, mobile drawer, and langua
     const trigger = dropdown.locator('summary');
     await trigger.hover();
     await expect(dropdown).toHaveAttribute('open', '');
+    await expect(dropdown.getByRole('link', { name: /AstroKit/ })).toBeVisible();
     await expect(dropdown.getByRole('link', { name: /PulsarBar/ })).toBeVisible();
     await page.waitForFunction(() =>
       [...document.querySelectorAll<HTMLImageElement>('[data-nav-dropdown] img')].every(
@@ -268,11 +278,12 @@ test('software dropdown supports hover, click, escape, mobile drawer, and langua
     await expect(dropdown).not.toHaveAttribute('open', '');
     await trigger.click();
     await expect(dropdown).toHaveAttribute('open', '');
-    await dropdown.getByRole('link', { name: /PulsarBar/ }).click();
-    await expect(page).toHaveURL(/\/zh\/software\/pulsarbar\/$/);
-    await expect(page.locator('h1')).toHaveText('PulsarBar');
+    await dropdown.getByRole('link', { name: /AstroKit/ }).click();
+    await expect(page).toHaveURL(/\/zh\/software\/astrokit\/$/);
+    await expect(page.locator('h1')).toHaveText('AstroKit');
+    await expect(page.locator('.software-meta-row')).toContainText('2025.05');
     await page.locator('[data-language-switch]').click();
-    await expect(page).toHaveURL(/\/en\/software\/pulsarbar\/$/);
+    await expect(page).toHaveURL(/\/en\/software\/astrokit\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   } else {
     const button = page.getByRole('button', { name: '菜单' });
@@ -280,9 +291,9 @@ test('software dropdown supports hover, click, escape, mobile drawer, and langua
     const group = page.locator('.mobile-nav-group');
     await group.locator('summary').click();
     await expect(group).toHaveAttribute('open', '');
-    await group.getByRole('link', { name: /PulsarBar/ }).click();
-    await expect(page).toHaveURL(/\/zh\/software\/pulsarbar\/$/);
-    await expect(page.locator('h1')).toHaveText('PulsarBar');
+    await group.getByRole('link', { name: /AstroKit/ }).click();
+    await expect(page).toHaveURL(/\/zh\/software\/astrokit\/$/);
+    await expect(page.locator('h1')).toHaveText('AstroKit');
   }
 });
 

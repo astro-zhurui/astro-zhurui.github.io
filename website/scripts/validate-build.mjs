@@ -22,6 +22,7 @@ const expected = [
       'research/',
       'publications/',
       'software/',
+      'software/astrokit/',
       'software/pulsarbar/',
       'photography/',
       'about/',

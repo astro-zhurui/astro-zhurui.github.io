@@ -31,7 +31,10 @@ const t = text[lang];
   </nav>
 
   <section class="software-hero container">
-    <div class="tool-icon-frame hero-icon" aria-hidden="true">
+    <div
+      class:list={['tool-icon-frame', 'hero-icon', { 'emblem-light': item.emblemLight }]}
+      aria-hidden="true"
+    >
       <img src={item.icon} width="64" height="64" alt="" loading="eager" decoding="async" />
     </div>
     <div class="software-hero-copy">
@@ -39,26 +42,53 @@ const t = text[lang];
         <span class="eyebrow">{item.platform[lang]}</span>
         <span class="software-chip">{item.version}</span>
         <span class="software-chip">{item.license}</span>
+        <span class="software-chip">
+          {t.released} {item.released}
+        </span>
       </div>
       <h1>{item.name[lang]}</h1>
       <p class="software-lead">{item.summary[lang]}</p>
       <div class="link-row">
-        {item.download && (
+        {item.primaryLink && (
           <a
             class="button primary"
-            href={item.download.url}
+            href={item.primaryLink.url}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {item.download.label[lang]}
+            {item.primaryLink.label[lang]}
           </a>
         )}
         <a class="button" href={item.repo} target="_blank" rel="noopener noreferrer">
           {t.githubRepo}
         </a>
+        {item.secondaryLinks?.map((link) => (
+          <a class="mono-link" href={link.url} target="_blank" rel="noopener noreferrer">
+            {link.label[lang]} ↗
+          </a>
+        ))}
       </div>
     </div>
   </section>
+
+  {item.banner && (
+    <section class="container software-stage" aria-labelledby="banner-heading">
+      <h2 class="eyebrow stage-label" id="banner-heading">
+        {t.overviewLabel}
+      </h2>
+      <figure class="software-banner">
+        <img
+          src={item.banner.src}
+          width={item.banner.width}
+          height={item.banner.height}
+          alt={item.banner.alt[lang]}
+          loading="eager"
+          decoding="async"
+        />
+        <figcaption>{item.banner.caption[lang]}</figcaption>
+      </figure>
+    </section>
+  )}
 
   {item.screenshots && item.screenshots.length > 0 && (
     <section class="container software-stage" aria-labelledby="screenshots-heading">

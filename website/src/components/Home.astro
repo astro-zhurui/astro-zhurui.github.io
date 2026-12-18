@@ -10,7 +10,6 @@ const t = text[lang];
 const portrait = photos.find((photo) => photo.homepage);
 const galleryPhotos = photos.filter((photo) => !photo.homepage);
 const featuredPaper = publications.find((paper) => paper.id === 'qhsc')!;
-const featuredSoftware = softwareItems[0];
 const skyFigure = qhscFigures.skyDensity;
 ---
 
@@ -183,7 +182,7 @@ const skyFigure = qhscFigures.skyDensity;
     </div>
   </section>
 
-  {featuredSoftware && (
+  {softwareItems.length > 0 && (
     <section class="spread container" aria-labelledby="software-spread-heading">
       <div class="spread-bar">
         <h2 class="eyebrow" id="software-spread-heading">
@@ -194,74 +193,39 @@ const skyFigure = qhscFigures.skyDensity;
         </a>
       </div>
 
-      <article class="software-plinth">
-        <div class="plinth-header">
-          <div class="plinth-intro">
-            <div class="plinth-brand">
-              <div class="tool-icon-frame medium" aria-hidden="true">
-                <img
-                  src={featuredSoftware.icon}
-                  width="48"
-                  height="48"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
+      <div class="software-stack">
+        {softwareItems.map((sw) => (
+          <article class="portal-card">
+            <div class="portal-card-main">
+              <div
+                class:list={['tool-icon-frame', 'medium', { 'emblem-light': sw.emblemLight }]}
+                aria-hidden="true"
+              >
+                <img src={sw.icon} width="48" height="48" alt="" loading="lazy" decoding="async" />
               </div>
-              <div>
-                <h3>
-                  <a href={`/${lang}/software/${featuredSoftware.slug}/`}>
-                    {featuredSoftware.name[lang]}
-                  </a>
-                </h3>
-                <p class="plinth-meta">
-                  {featuredSoftware.platform[lang]} · {featuredSoftware.version} ·{' '}
-                  {featuredSoftware.license}
-                </p>
+              <div class="portal-card-copy">
+                <div class="portal-ledger-head">
+                  <h3>
+                    <a href={`/${lang}/software/${sw.slug}/`}>{sw.name[lang]}</a>
+                  </h3>
+                  <span class="meta-line">
+                    {sw.badge} · {t.released} {sw.released}
+                  </span>
+                </div>
+                <p>{sw.summary[lang]}</p>
               </div>
             </div>
-            <p class="plinth-summary">{featuredSoftware.summary[lang]}</p>
-          </div>
-          <div class="plinth-actions">
-            <a class="mono-link" href={`/${lang}/software/${featuredSoftware.slug}/`}>
-              {t.viewDetails} →
-            </a>
-            {featuredSoftware.download && (
-              <a
-                class="mono-link"
-                href={featuredSoftware.download.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {featuredSoftware.download.label[lang]} ↗
+            <div class="portal-card-action">
+              <a class="mono-link" href={`/${lang}/software/${sw.slug}/`}>
+                {t.viewDetails} →
               </a>
-            )}
-          </div>
-        </div>
-
-        {featuredSoftware.screenshots && featuredSoftware.screenshots.length > 0 && (
-          <div class="plinth-shots">
-            {featuredSoftware.screenshots.map((shot) => (
-              <a
-                class="plinth-shot-link"
-                href={`/${lang}/software/${featuredSoftware.slug}/`}
-                aria-label={shot.caption[lang]}
-              >
-                <img
-                  src={shot.src}
-                  width={shot.width}
-                  height={shot.height}
-                  alt={shot.alt[lang]}
-                  loading="lazy"
-                  decoding="async"
-                />
+              <a class="mono-link" href={sw.repo} target="_blank" rel="noopener noreferrer">
+                {t.githubRepo} ↗
               </a>
-            ))}
-          </div>
-        )}
-      </article>
+            </div>
+          </article>
+        ))}
 
-      <div class="portal-cards">
         {portalItems.map((portal) => (
           <article class="portal-card">
             <div class="portal-card-main">
@@ -280,7 +244,9 @@ const skyFigure = qhscFigures.skyDensity;
                   <h3>
                     <a href={portal.href}>{portal.name[lang]}</a>
                   </h3>
-                  <span class="meta-line">{portal.badge}</span>
+                  <span class="meta-line">
+                    {portal.badge} · {t.released} {portal.released}
+                  </span>
                 </div>
                 <p>{portal.summary[lang]}</p>
               </div>

@@ -7,7 +7,6 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Lang;
 const t = text[lang];
-const [featured, ...others] = softwareItems;
 ---
 
 <Layout lang={lang} page="software" title={t.software} description={t.softwareIntro}>
@@ -18,136 +17,104 @@ const [featured, ...others] = softwareItems;
   </section>
 
   <section class="container software-showcase" aria-label={t.softwareTitle}>
-    {featured && (
-      <article class="software-plinth" id={`software-${featured.slug}`}>
-        <div class="plinth-header">
-          <div class="plinth-intro">
-            <div class="plinth-brand">
-              <div class="tool-icon-frame medium" aria-hidden="true">
-                <img
-                  src={featured.icon}
-                  width="48"
-                  height="48"
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-              <div>
-                <h2>
-                  <a href={`/${lang}/software/${featured.slug}/`}>{featured.name[lang]}</a>
-                </h2>
-                <p class="plinth-meta">
-                  {featured.platform[lang]} · {featured.version} · {featured.license}
-                </p>
-              </div>
-            </div>
-            <p class="plinth-summary">{featured.summary[lang]}</p>
-          </div>
-          <div class="plinth-actions">
-            <a class="mono-link" href={`/${lang}/software/${featured.slug}/`}>
-              {t.viewDetails} →
-            </a>
-            {featured.download && (
-              <a
-                class="mono-link"
-                href={featured.download.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {featured.download.label[lang]} ↗
-              </a>
-            )}
-            <a class="mono-link" href={featured.repo} target="_blank" rel="noopener noreferrer">
-              {t.githubRepo} ↗
-            </a>
-          </div>
-        </div>
-
-        {featured.screenshots && featured.screenshots.length > 0 && (
-          <div class="plinth-shots">
-            {featured.screenshots.map((shot, index) => (
-              <a
-                class="plinth-shot-link"
-                href={`/${lang}/software/${featured.slug}/`}
-                aria-label={shot.caption[lang]}
-              >
-                <img
-                  src={shot.src}
-                  width={shot.width}
-                  height={shot.height}
-                  alt={shot.alt[lang]}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
-              </a>
-            ))}
-          </div>
-        )}
-      </article>
-    )}
-
-    {others.length > 0 && (
-      <div class="software-list">
-        {others.map((item) => (
-          <article class="software-entry" id={`software-${item.slug}`}>
-            <div class="tool-icon-frame large" aria-hidden="true">
-              <img src={item.icon} width="54" height="54" alt="" loading="lazy" decoding="async" />
-            </div>
-            <div class="software-entry-copy">
-              <div class="software-entry-header">
-                <div class="software-title-row">
-                  <h2>
-                    <a href={`/${lang}/software/${item.slug}/`}>{item.name[lang]}</a>
-                  </h2>
-                  <span class="software-chip">{item.version}</span>
-                  <span class="software-chip">{item.license}</span>
+    <div class="software-ledger">
+      {softwareItems.map((item, idx) => (
+        <article class="software-card" id={`software-${item.slug}`}>
+          <div class="software-card-body">
+            <div class="software-card-top">
+              <div class="software-card-identity">
+                <div
+                  class:list={['tool-icon-frame', 'large', { 'emblem-light': item.emblemLight }]}
+                  aria-hidden="true"
+                >
+                  <img
+                    src={item.icon}
+                    width="54"
+                    height="54"
+                    alt=""
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
                 </div>
-                <span class="software-platform">{item.platform[lang]}</span>
+                <div class="software-card-title">
+                  <div class="software-title-row">
+                    <h2>
+                      <a href={`/${lang}/software/${item.slug}/`}>{item.name[lang]}</a>
+                    </h2>
+                    <span class="software-chip">{item.version}</span>
+                    <span class="software-chip">{item.license}</span>
+                  </div>
+                  <p class="software-platform">{item.platform[lang]}</p>
+                </div>
               </div>
-              <p class="software-summary">{item.summary[lang]}</p>
-              <div class="link-row">
-                <a class="mono-link" href={`/${lang}/software/${item.slug}/`}>
-                  {t.viewDetails} →
-                </a>
-                <a class="mono-link" href={item.repo} target="_blank" rel="noopener noreferrer">
-                  {t.githubRepo} ↗
-                </a>
-              </div>
+              <time class="software-release" datetime={item.released.replace('.', '-')}>
+                {t.released} {item.released}
+              </time>
             </div>
-          </article>
-        ))}
-      </div>
-    )}
-
-    <div class="portal-cards">
-      {portalItems.map((portal) => (
-        <article class="portal-card" id={`portal-${portal.slug}`}>
-          <div class="portal-card-main">
-            <div class="tool-icon-frame medium emblem-light" aria-hidden="true">
-              <img
-                src={portal.icon}
-                width="48"
-                height="48"
-                alt=""
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-            <div class="portal-card-copy">
-              <div class="portal-ledger-head">
-                <h2>
-                  <a href={portal.href}>{portal.name[lang]}</a>
-                </h2>
-                <span class="meta-line">{portal.badge}</span>
-              </div>
-              <p>{portal.summary[lang]}</p>
+            <p class="software-card-summary">{item.summary[lang]}</p>
+          </div>
+          <div class="software-card-foot">
+            <p class="software-card-tags">{item.tags[lang]}</p>
+            <div class="software-card-actions">
+              <a class="mono-link" href={`/${lang}/software/${item.slug}/`}>
+                {t.viewDetails} →
+              </a>
+              {item.primaryLink && (
+                <a
+                  class="mono-link"
+                  href={item.primaryLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {item.primaryLink.label[lang]} ↗
+                </a>
+              )}
+              <a class="mono-link" href={item.repo} target="_blank" rel="noopener noreferrer">
+                {t.githubRepo} ↗
+              </a>
             </div>
           </div>
-          <div class="portal-card-action">
-            <a class="mono-link" href={portal.href}>
-              {t.openPortal} →
-            </a>
+        </article>
+      ))}
+
+      {portalItems.map((portal) => (
+        <article class="software-card" id={`portal-${portal.slug}`}>
+          <div class="software-card-body">
+            <div class="software-card-top">
+              <div class="software-card-identity">
+                <div class="tool-icon-frame large emblem-light" aria-hidden="true">
+                  <img
+                    src={portal.icon}
+                    width="54"
+                    height="54"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="software-card-title">
+                  <div class="software-title-row">
+                    <h2>
+                      <a href={portal.href}>{portal.name[lang]}</a>
+                    </h2>
+                    <span class="software-chip">{portal.shortTag}</span>
+                  </div>
+                  <p class="software-platform">{portal.badge}</p>
+                </div>
+              </div>
+              <time class="software-release" datetime={portal.released.replace('.', '-')}>
+                {t.released} {portal.released}
+              </time>
+            </div>
+            <p class="software-card-summary">{portal.summary[lang]}</p>
+          </div>
+          <div class="software-card-foot">
+            <p class="software-card-tags">{portal.tags[lang]}</p>
+            <div class="software-card-actions">
+              <a class="mono-link" href={portal.href}>
+                {t.openPortal} →
+              </a>
+            </div>
           </div>
         </article>
       ))}
