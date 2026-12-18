@@ -1,0 +1,345 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { text, type Lang } from '../data/i18n';
+import { profile } from '../data/profile';
+import { photos } from '../data/photography';
+import { publications, qhscFigures } from '../data/publications';
+import { portalItems, softwareItems } from '../data/software';
+const { lang } = Astro.props as { lang: Lang };
+const t = text[lang];
+const portrait = photos.find((photo) => photo.homepage);
+const galleryPhotos = photos.filter((photo) => !photo.homepage);
+const featuredPaper = publications.find((paper) => paper.id === 'qhsc')!;
+const featuredSoftware = softwareItems[0];
+const skyFigure = qhscFigures.skyDensity;
+---
+
+<Layout lang={lang} page="home">
+  <section class="hero container">
+    <div class="hero-copy">
+      <div class="hero-masthead">
+        <p class="eyebrow" lang="en">
+          {t.heroTagline}
+        </p>
+        <h1>
+          {profile.name[lang]}
+          <span>{profile.name[lang === 'en' ? 'zh' : 'en']}</span>
+        </h1>
+        <p class="hero-intro">{t.intro}</p>
+        <div class="hero-actions">
+          <a class="mono-link" href={`/${lang}/research/`}>
+            {t.explore} →
+          </a>
+          <a class="mono-link" href={`/${lang}/software/`}>
+            {t.software} →
+          </a>
+        </div>
+      </div>
+
+      <dl class="hero-ledger">
+        <div>
+          <dt>{t.colAppointment}</dt>
+          <dd>{t.valAppointment}</dd>
+        </div>
+        <div>
+          <dt>{t.colResearch}</dt>
+          <dd>{t.valResearch}</dd>
+        </div>
+        <div>
+          <dt>{t.colProfiles}</dt>
+          <dd class="ledger-links">
+            <a class="mono-link" href={profile.github} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+            <a class="mono-link" href={profile.orcid} target="_blank" rel="noopener noreferrer">
+              ORCID
+            </a>
+            <a class="mono-link" href={`mailto:${profile.email}`}>
+              {lang === 'zh' ? '邮件' : 'Email'}
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    {portrait && (
+      <figure class="hero-portrait">
+        <a
+          href={`/${lang}/photography/#photo-${portrait.id}`}
+          aria-label={lang === 'zh' ? '在摄影页查看个人照片' : 'View portrait in Photography'}
+        >
+          <img
+            src={portrait.thumb}
+            srcset={portrait.sources.map((source) => `${source.src} ${source.width}w`).join(', ')}
+            sizes="(max-width: 720px) 260px, 360px"
+            width={portrait.width}
+            height={portrait.height}
+            alt={portrait.description[lang] || profile.name[lang]}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </a>
+      </figure>
+    )}
+  </section>
+
+  <section class="spread container" id="qhsc" aria-labelledby="selected-research-heading">
+    <div class="spread-bar">
+      <h2 class="eyebrow" id="selected-research-heading">
+        {t.selected}
+      </h2>
+      <a class="mono-link" href={`/${lang}/publications/`}>
+        {t.allPapers} ({publications.length}) →
+      </a>
+    </div>
+
+    <div class="research-spread">
+      <div class="research-spread-copy">
+        <p class="meta-line">
+          {featuredPaper.year} · {featuredPaper.reference} · {t.firstAuthor}
+        </p>
+        <h3 lang="en">
+          <a href={featuredPaper.url} target="_blank" rel="noopener noreferrer">
+            {featuredPaper.title}
+          </a>
+        </h3>
+        <p class="authors" lang="en">
+          {featuredPaper.authors.map((author, index) => (
+            <Fragment>
+              {index > 0 && ', '}
+              {author === 'Rui Zhu' ? <strong>{author}</strong> : author}
+            </Fragment>
+          ))}
+        </p>
+        <p class="spread-summary">{t.projectText}</p>
+        <div class="link-row">
+          <a class="mono-link" href={featuredPaper.url} target="_blank" rel="noopener noreferrer">
+            {t.paper} ↗
+          </a>
+          {featuredPaper.arxiv && (
+            <a
+              class="mono-link"
+              href={featuredPaper.arxiv}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.preprint} ↗
+            </a>
+          )}
+          {featuredPaper.catalog && (
+            <a
+              class="mono-link"
+              href={featuredPaper.catalog}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.data} ↗
+            </a>
+          )}
+          <a class="mono-link" href={`/${lang}/research/#qhsc`}>
+            {lang === 'zh' ? '项目详解' : 'Overview'} →
+          </a>
+        </div>
+      </div>
+
+      <figure class="figure-plate">
+        <div class="figure-plate-frame">
+          <img
+            src={skyFigure.src}
+            width={skyFigure.width}
+            height={skyFigure.height}
+            alt={skyFigure.alt[lang]}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption>{skyFigure.caption[lang]}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {featuredSoftware && (
+    <section class="spread container" aria-labelledby="software-spread-heading">
+      <div class="spread-bar">
+        <h2 class="eyebrow" id="software-spread-heading">
+          {t.softwareTitle}
+        </h2>
+        <a class="mono-link" href={`/${lang}/software/`}>
+          {t.allSoftware} →
+        </a>
+      </div>
+
+      <article class="software-plinth">
+        <div class="plinth-header">
+          <div class="plinth-intro">
+            <div class="plinth-brand">
+              <div class="tool-icon-frame medium" aria-hidden="true">
+                <img
+                  src={featuredSoftware.icon}
+                  width="48"
+                  height="48"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div>
+                <h3>
+                  <a href={`/${lang}/software/${featuredSoftware.slug}/`}>
+                    {featuredSoftware.name[lang]}
+                  </a>
+                </h3>
+                <p class="plinth-meta">
+                  {featuredSoftware.platform[lang]} · {featuredSoftware.version} ·{' '}
+                  {featuredSoftware.license}
+                </p>
+              </div>
+            </div>
+            <p class="plinth-summary">{featuredSoftware.summary[lang]}</p>
+          </div>
+          <div class="plinth-actions">
+            <a class="mono-link" href={`/${lang}/software/${featuredSoftware.slug}/`}>
+              {t.viewDetails} →
+            </a>
+            {featuredSoftware.download && (
+              <a
+                class="mono-link"
+                href={featuredSoftware.download.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {featuredSoftware.download.label[lang]} ↗
+              </a>
+            )}
+          </div>
+        </div>
+
+        {featuredSoftware.screenshots && featuredSoftware.screenshots.length > 0 && (
+          <div class="plinth-shots">
+            {featuredSoftware.screenshots.map((shot) => (
+              <a
+                class="plinth-shot-link"
+                href={`/${lang}/software/${featuredSoftware.slug}/`}
+                aria-label={shot.caption[lang]}
+              >
+                <img
+                  src={shot.src}
+                  width={shot.width}
+                  height={shot.height}
+                  alt={shot.alt[lang]}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            ))}
+          </div>
+        )}
+      </article>
+
+      <div class="portal-cards">
+        {portalItems.map((portal) => (
+          <article class="portal-card">
+            <div class="portal-card-main">
+              <div class="tool-icon-frame medium emblem-light" aria-hidden="true">
+                <img
+                  src={portal.icon}
+                  width="48"
+                  height="48"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="portal-card-copy">
+                <div class="portal-ledger-head">
+                  <h3>
+                    <a href={portal.href}>{portal.name[lang]}</a>
+                  </h3>
+                  <span class="meta-line">{portal.badge}</span>
+                </div>
+                <p>{portal.summary[lang]}</p>
+              </div>
+            </div>
+            <div class="portal-card-action">
+              <a class="mono-link" href={portal.href}>
+                {t.openPortal} →
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="spread container photo-spread" aria-labelledby="photo-spread-heading">
+    <div class="spread-bar">
+      <h2 class="eyebrow" id="photo-spread-heading">
+        {t.photography}
+      </h2>
+      <a class="mono-link" href={`/${lang}/photography/`}>
+        {t.gallery} ({photos.length}) →
+      </a>
+    </div>
+
+    {galleryPhotos.length >= 2 ? (
+      <div class="photo-diptych">
+        <figure class="diptych-item">
+          <a
+            class="diptych-frame"
+            href={`/${lang}/photography/#photo-${galleryPhotos[0].id}`}
+            aria-label={galleryPhotos[0].description[lang] || t.gallery}
+          >
+            <img
+              src={galleryPhotos[0].thumb}
+              srcset={galleryPhotos[0].sources.map((s) => `${s.src} ${s.width}w`).join(', ')}
+              sizes="(max-width: 720px) calc(100vw - 40px), 520px"
+              width={galleryPhotos[0].width}
+              height={galleryPhotos[0].height}
+              alt={galleryPhotos[0].description[lang] || t.photography}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <figcaption class="diptych-caption">
+            <span>{galleryPhotos[0].description[lang].replace(/[。.]$/, '')}</span>
+            <span class="meta-line">01 / {String(photos.length).padStart(2, '0')}</span>
+          </figcaption>
+        </figure>
+
+        <div class="diptych-offset">
+          <p class="photo-note">{t.photoNote}</p>
+          <figure class="diptych-item">
+            <a
+              class="diptych-frame"
+              href={`/${lang}/photography/#photo-${galleryPhotos[1].id}`}
+              aria-label={galleryPhotos[1].description[lang] || t.gallery}
+            >
+              <img
+                src={galleryPhotos[1].thumb}
+                srcset={galleryPhotos[1].sources.map((s) => `${s.src} ${s.width}w`).join(', ')}
+                sizes="(max-width: 720px) calc(100vw - 40px), 460px"
+                width={galleryPhotos[1].width}
+                height={galleryPhotos[1].height}
+                alt={galleryPhotos[1].description[lang] || t.photography}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <figcaption class="diptych-caption">
+              <span>{galleryPhotos[1].description[lang].replace(/[。.]$/, '')}</span>
+              <span class="meta-line">02 / {String(photos.length).padStart(2, '0')}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    ) : (
+      <div class="photo-fallback">
+        <p class="photo-note">{t.photoIntro}</p>
+        <a class="mono-link" href={`/${lang}/photography/`}>
+          {t.gallery} →
+        </a>
+      </div>
+    )}
+  </section>
+</Layout>

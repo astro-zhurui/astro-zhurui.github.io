@@ -1,0 +1,169 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { softwareItems, type SoftwareItem } from '../../../data/software';
+import { text, languages, type Lang } from '../../../data/i18n';
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    softwareItems.map((item) => ({
+      params: { lang, slug: item.slug },
+      props: { item },
+    })),
+  );
+}
+const lang = Astro.params.lang as Lang;
+const { item } = Astro.props as { item: SoftwareItem };
+const t = text[lang];
+---
+
+<Layout
+  lang={lang}
+  page="software"
+  path={`software/${item.slug}`}
+  title={item.name[lang]}
+  description={item.summary[lang]}
+>
+  <nav class="breadcrumb container" aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'}>
+    <a class="mono-link" href={`/${lang}/software/`}>
+      {t.software}
+    </a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{item.name[lang]}</span>
+  </nav>
+
+  <section class="software-hero container">
+    <div class="tool-icon-frame hero-icon" aria-hidden="true">
+      <img src={item.icon} width="64" height="64" alt="" loading="eager" decoding="async" />
+    </div>
+    <div class="software-hero-copy">
+      <div class="software-meta-row">
+        <span class="eyebrow">{item.platform[lang]}</span>
+        <span class="software-chip">{item.version}</span>
+        <span class="software-chip">{item.license}</span>
+      </div>
+      <h1>{item.name[lang]}</h1>
+      <p class="software-lead">{item.summary[lang]}</p>
+      <div class="link-row">
+        {item.download && (
+          <a
+            class="button primary"
+            href={item.download.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {item.download.label[lang]}
+          </a>
+        )}
+        <a class="button" href={item.repo} target="_blank" rel="noopener noreferrer">
+          {t.githubRepo}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {item.screenshots && item.screenshots.length > 0 && (
+    <section class="container software-stage" aria-labelledby="screenshots-heading">
+      <h2 class="eyebrow stage-label" id="screenshots-heading">
+        {t.interfacePreview}
+      </h2>
+      <div class="software-screenshots">
+        {item.screenshots.map((shot, index) => (
+          <figure class="software-shot">
+            <img
+              src={shot.src}
+              width={shot.width}
+              height={shot.height}
+              alt={shot.alt[lang]}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+            <figcaption>{shot.caption[lang]}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section container software-highlights" aria-labelledby="highlights-heading">
+    <h2 class="eyebrow section-label" id="highlights-heading">
+      {t.highlights}
+    </h2>
+    <div class="focus-grid">
+      {item.highlights.map((highlight) => (
+        <article>
+          <h3>{highlight.title[lang]}</h3>
+          <p>{highlight.description[lang]}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section container software-details">
+    {item.install && item.install.length > 0 && (
+      <div class="software-install">
+        <h2>{t.installation}</h2>
+        {item.install.map((step) => (
+          <div class="install-step">
+            <h3>{step.title[lang]}</h3>
+            {step.note && <p>{step.note[lang]}</p>}
+            <div class="code-block">
+              <pre tabindex="0"><code>{step.code}</code></pre>
+              <button
+                class="copy-button"
+                type="button"
+                data-copy={step.code}
+                data-label={t.copy}
+                data-copied={t.copied}
+              >
+                {t.copy}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+    <aside class="software-specs">
+      <h2 class="eyebrow">{t.detailsAndLicense}</h2>
+      <dl class="spec-list">
+        {item.specs.map((spec) => (
+          <div class="spec-row">
+            <dt>{spec.label[lang]}</dt>
+            <dd>
+              {spec.href ? (
+                <a class="mono-link" href={spec.href} target="_blank" rel="noopener noreferrer">
+                  {spec.value} ↗
+                </a>
+              ) : (
+                spec.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
+  </section>
+
+  {item.attribution && (
+    <section class="container software-attribution">
+      <p class="source-note">{item.attribution[lang]}</p>
+    </section>
+  )}
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    let timer: number | undefined;
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = button.dataset.copied ?? 'Copied';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = button.dataset.label ?? 'Copy';
+        }, 1600);
+      } catch {
+        /* Clipboard unavailable in restricted contexts */
+      }
+    });
+  });
+</script>

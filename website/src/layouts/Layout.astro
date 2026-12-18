@@ -1,0 +1,454 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/newsreader';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+import { portalItems, softwareItems } from '../data/software';
+import { text, type Lang } from '../data/i18n';
+interface Props {
+  lang: Lang;
+  page: string;
+  path?: string;
+  title?: string;
+  description?: string;
+}
+const { lang, page, path, title, description } = Astro.props;
+const t = text[lang];
+const englishFxtc = page === 'fxtc';
+const section = path ? `${path}/` : page === 'home' || page === '404' ? '' : `${page}/`;
+const canonical =
+  page === '404'
+    ? 'https://astro-zhurui.github.io/404.html'
+    : englishFxtc
+      ? 'https://astro-zhurui.github.io/fxtc/'
+      : `https://astro-zhurui.github.io/${lang}/${section}`;
+const nav = ['research', 'publications', 'software', 'photography', 'about'] as const;
+const softwareActive = page === 'software' || page === 'fxtc';
+const totalTools = softwareItems.length + portalItems.length;
+const otherLang = lang === 'en' ? 'zh' : 'en';
+const name = lang === 'en' ? 'Rui Zhu' : '朱睿';
+const pageTitle = title
+  ? `${title} · ${name}`
+  : `${name} · ${lang === 'en' ? 'Postdoctoral Researcher at NAOC' : '国家天文台博士后'}`;
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f1ec" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('site-theme');
+          const hour = new Date().getHours();
+          const autoTheme = hour >= 7 && hour < 19 ? 'day' : 'night';
+          const theme = saved === 'day' || saved === 'night' ? saved : autoTheme;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme === 'night' ? 'dark' : 'light';
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'night' ? '#0c0d0f' : '#f3f1ec');
+        } catch {
+          document.documentElement.dataset.theme = 'day';
+        }
+      })();
+    </script>
+    {page === '404' && <meta name="robots" content="noindex" />}
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? profile.biography[lang]} />
+    <link rel="icon" href="/icons/rz-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icons/rz.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-rz.png" sizes="180x180" />
+    <link rel="canonical" href={canonical} />
+    {!englishFxtc && (
+      <>
+        <link rel="alternate" hreflang="en" href={`https://astro-zhurui.github.io/en/${section}`} />
+        <link
+          rel="alternate"
+          hreflang="zh-CN"
+          href={`https://astro-zhurui.github.io/zh/${section}`}
+        />
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={`https://astro-zhurui.github.io/en/${section}`}
+        />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description ?? profile.biography[lang]} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'zh' ? 'zh_CN' : 'en_US'} />
+  </head>
+  <body data-language={lang} data-page={page}>
+    <a class="skip-link" href="#main">
+      {t.skip}
+    </a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a
+          class="wordmark"
+          href={`/${lang}/`}
+          aria-current={page === 'home' ? 'page' : undefined}
+          aria-label={name + ' · ' + t.home}
+        >
+          <span class="wordmark-name">{profile.name[lang]}</span>
+          {!englishFxtc && <span class="wordmark-secondary">{profile.name[otherLang]}</span>}
+        </a>
+        <nav class="desktop-nav" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
+          {nav.map((item) =>
+            item === 'software' ? (
+              <details class="nav-dropdown" data-nav-dropdown>
+                <summary
+                  class="nav-dropdown-trigger"
+                  data-active={softwareActive ? 'true' : undefined}
+                >
+                  <span>{t.software}</span>
+                  <svg
+                    class="nav-chevron"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </summary>
+                <div class="nav-dropdown-panel">
+                  <a
+                    class="nav-dropdown-all"
+                    href={`/${lang}/software/`}
+                    aria-current={page === 'software' && !path ? 'page' : undefined}
+                  >
+                    <span>{t.allSoftware}</span>
+                    <span class="nav-dropdown-count">{String(totalTools).padStart(2, '0')} →</span>
+                  </a>
+                  <div class="nav-dropdown-divider" role="presentation" />
+                  {softwareItems.map((sw) => (
+                    <a
+                      class="nav-dropdown-entry"
+                      href={`/${lang}/software/${sw.slug}/`}
+                      aria-current={path === `software/${sw.slug}` ? 'page' : undefined}
+                    >
+                      <span class="tool-icon-frame small" aria-hidden="true">
+                        <img
+                          src={sw.icon}
+                          width="36"
+                          height="36"
+                          alt=""
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </span>
+                      <span class="nav-dropdown-copy">
+                        <span class="nav-dropdown-head">
+                          <span class="nav-dropdown-name">{sw.name[lang]}</span>
+                          <span class="nav-dropdown-tag">{sw.shortTag}</span>
+                        </span>
+                        <span class="nav-dropdown-desc">{sw.menuSummary[lang]}</span>
+                      </span>
+                    </a>
+                  ))}
+                  {portalItems.map((portal) => (
+                    <a
+                      class="nav-dropdown-entry"
+                      href={portal.href}
+                      aria-current={page === portal.slug ? 'page' : undefined}
+                    >
+                      <span class="tool-icon-frame small emblem-light" aria-hidden="true">
+                        <img
+                          src={portal.icon}
+                          width="36"
+                          height="36"
+                          alt=""
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </span>
+                      <span class="nav-dropdown-copy">
+                        <span class="nav-dropdown-head">
+                          <span class="nav-dropdown-name">{portal.name[lang]}</span>
+                          <span class="nav-dropdown-tag">{portal.shortTag}</span>
+                        </span>
+                        <span class="nav-dropdown-desc">{portal.menuSummary[lang]}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            ) : (
+              <a href={`/${lang}/${item}/`} aria-current={page === item ? 'page' : undefined}>
+                {t[item]}
+              </a>
+            ),
+          )}
+        </nav>
+        <div class="header-controls">
+          {!englishFxtc && (
+            <a
+              class="language-switch"
+              data-language-switch
+              href={`/${otherLang}/${section}`}
+              lang={otherLang === 'zh' ? 'zh-CN' : 'en'}
+              aria-label={otherLang === 'zh' ? '切换到中文' : 'Switch to English'}
+            >
+              {otherLang === 'zh' ? '中文' : 'EN'}
+            </a>
+          )}
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            data-label-day={t.themeToggleDay}
+            data-label-night={t.themeToggleNight}
+            aria-label={t.themeToggleNight}
+          >
+            <svg
+              class="icon-sun"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg
+              class="icon-moon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label={t.menu}
+          >
+            {t.menu}
+          </button>
+        </div>
+      </div>
+      <nav
+        class="mobile-nav container"
+        id="mobile-nav"
+        hidden
+        aria-label={lang === 'zh' ? '手机导航' : 'Mobile navigation'}
+      >
+        <a href={`/${lang}/`} aria-current={page === 'home' ? 'page' : undefined}>
+          {t.home}
+        </a>
+        {nav.map((item) =>
+          item === 'software' ? (
+            <details class="mobile-nav-group" open={softwareActive}>
+              <summary class="mobile-nav-trigger" data-active={softwareActive ? 'true' : undefined}>
+                <span>{t.software}</span>
+                <svg
+                  class="nav-chevron"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6l4 4 4-4" />
+                </svg>
+              </summary>
+              <div class="mobile-nav-sub">
+                <a
+                  href={`/${lang}/software/`}
+                  aria-current={page === 'software' && !path ? 'page' : undefined}
+                >
+                  {t.allSoftware}
+                </a>
+                {softwareItems.map((sw) => (
+                  <a
+                    class="mobile-nav-tool"
+                    href={`/${lang}/software/${sw.slug}/`}
+                    aria-current={path === `software/${sw.slug}` ? 'page' : undefined}
+                  >
+                    <span class="tool-icon-frame xs" aria-hidden="true">
+                      <img
+                        src={sw.icon}
+                        width="20"
+                        height="20"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="mobile-nav-tool-name">{sw.name[lang]}</span>
+                    <span class="mobile-nav-tag">{sw.shortTag}</span>
+                  </a>
+                ))}
+                {portalItems.map((portal) => (
+                  <a
+                    class="mobile-nav-tool"
+                    href={portal.href}
+                    aria-current={page === portal.slug ? 'page' : undefined}
+                  >
+                    <span class="tool-icon-frame xs emblem-light" aria-hidden="true">
+                      <img
+                        src={portal.icon}
+                        width="20"
+                        height="20"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="mobile-nav-tool-name">{portal.name[lang]}</span>
+                    <span class="mobile-nav-tag">{portal.shortTag}</span>
+                  </a>
+                ))}
+              </div>
+            </details>
+          ) : (
+            <a href={`/${lang}/${item}/`} aria-current={page === item ? 'page' : undefined}>
+              {t[item]}
+            </a>
+          ),
+        )}
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer container">
+      <a class="footer-name" href={`/${lang}/`}>
+        Rui Zhu {!englishFxtc && <span>朱睿</span>}
+      </a>
+      <div class="footer-links">
+        <a href={profile.orcid} target="_blank" rel="noopener noreferrer">
+          ORCID
+        </a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        <a href={`mailto:${profile.email}`}>{lang === 'zh' ? '邮件' : 'Email'}</a>
+      </div>
+      <small lang="en">
+        © {new Date().getFullYear()} {t.copyright}
+      </small>
+    </footer>
+    <script>
+      const languageLink = document.querySelector<HTMLAnchorElement>('[data-language-switch]');
+      languageLink?.addEventListener('click', () => {
+        if (location.hash) languageLink.hash = location.hash;
+      });
+
+      const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const syncThemeButton = () => {
+        if (!themeButton) return;
+        const isNight = document.documentElement.dataset.theme === 'night';
+        themeButton.setAttribute(
+          'aria-label',
+          isNight
+            ? (themeButton.dataset.labelDay ?? 'Switch to day theme')
+            : (themeButton.dataset.labelNight ?? 'Switch to night theme'),
+        );
+        themeButton.setAttribute('aria-pressed', String(isNight));
+      };
+      syncThemeButton();
+      themeButton?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'night' ? 'day' : 'night';
+        document.documentElement.dataset.theme = next;
+        document.documentElement.style.colorScheme = next === 'night' ? 'dark' : 'light';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', next === 'night' ? '#0c0d0f' : '#f3f1ec');
+        try {
+          localStorage.setItem('site-theme', next);
+        } catch {
+          /* Ignore storage errors in restricted browsing modes */
+        }
+        syncThemeButton();
+      });
+
+      const menu = document.querySelector<HTMLButtonElement>('.menu-toggle');
+      const navigation = document.querySelector<HTMLElement>('#mobile-nav');
+      menu?.addEventListener('click', () => {
+        const expanded = menu.getAttribute('aria-expanded') === 'true';
+        menu.setAttribute('aria-expanded', String(!expanded));
+        if (navigation) navigation.hidden = expanded;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') {
+          menu.setAttribute('aria-expanded', 'false');
+          if (navigation) navigation.hidden = true;
+          menu.focus();
+        }
+      });
+
+      const dropdown = document.querySelector<HTMLDetailsElement>('[data-nav-dropdown]');
+      if (dropdown) {
+        const trigger = dropdown.querySelector<HTMLElement>('summary');
+        let openedByHover = false;
+        let hoverOpenedAt = 0;
+        let closeTimer: number | undefined;
+        const cancelClose = () => {
+          if (closeTimer !== undefined) {
+            clearTimeout(closeTimer);
+            closeTimer = undefined;
+          }
+        };
+        dropdown.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          cancelClose();
+          if (!dropdown.open) {
+            dropdown.open = true;
+            openedByHover = true;
+            hoverOpenedAt = Date.now();
+          }
+        });
+        dropdown.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse' || !openedByHover) return;
+          cancelClose();
+          closeTimer = window.setTimeout(() => {
+            dropdown.open = false;
+            openedByHover = false;
+          }, 140);
+        });
+        trigger?.addEventListener('click', (event) => {
+          if (openedByHover && Date.now() - hoverOpenedAt < 500) {
+            event.preventDefault();
+            openedByHover = false;
+            return;
+          }
+          openedByHover = false;
+        });
+        dropdown.addEventListener('focusout', (event) => {
+          const next = event.relatedTarget as Node | null;
+          if (dropdown.open && next && !dropdown.contains(next)) {
+            dropdown.open = false;
+            openedByHover = false;
+          }
+        });
+        document.addEventListener('click', (event) => {
+          if (dropdown.open && !dropdown.contains(event.target as Node)) {
+            dropdown.open = false;
+            openedByHover = false;
+          }
+        });
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && dropdown.open) {
+            const focusedInside = dropdown.contains(document.activeElement);
+            dropdown.open = false;
+            openedByHover = false;
+            if (focusedInside) trigger?.focus();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

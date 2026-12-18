@@ -1,0 +1,14 @@
+# Local originals and optional metadata never enter Git or the public site.
+photos/*
+!photos/README.md
+private/
+design/
+*.command
+website/node_modules/
+website/dist/
+website/.astro/
+website/work/
+website/.local/
+.DS_Store
+.env*
+!.env.example
