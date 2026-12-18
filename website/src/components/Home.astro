@@ -18,13 +18,19 @@ const skyFigure = qhscFigures.skyDensity;
   <section class="hero container">
     <div class="hero-copy">
       <div class="hero-masthead">
-        <p class="eyebrow" lang="en">
-          {t.heroTagline}
-        </p>
+        <p class="eyebrow">{t.locationTag}</p>
         <h1>
           {profile.name[lang]}
           <span>{profile.name[lang === 'en' ? 'zh' : 'en']}</span>
         </h1>
+        <p class="hero-tagline" lang="en">
+          <span class="hero-tagline-rule" aria-hidden="true" />
+          <span>Quasar Hunter</span>
+          <span class="hero-tagline-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>Catalog Builder</span>
+        </p>
         <p class="hero-intro">{t.intro}</p>
         <div class="hero-actions">
           <a class="mono-link" href={`/${lang}/research/`}>
@@ -80,6 +86,24 @@ const skyFigure = qhscFigures.skyDensity;
             decoding="async"
           />
         </a>
+        <figcaption class="portrait-caption">
+          <span class="portrait-location">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" />
+              <circle cx="12" cy="10" r="2.4" />
+            </svg>
+            <span>{t.portraitLocation}</span>
+          </span>
+          <span class="portrait-coords">{t.portraitCoords}</span>
+        </figcaption>
       </figure>
     )}
   </section>

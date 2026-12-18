@@ -581,7 +581,7 @@ pre:focus-visible {
   min-width: 0;
 }
 .hero-masthead .eyebrow {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 .hero h1 {
   font-size: clamp(2.85rem, 5.8vw, 4.4rem);
@@ -598,11 +598,34 @@ pre:focus-visible {
   letter-spacing: 0;
   vertical-align: baseline;
 }
+.hero-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 14px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  line-height: 1.3;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+.hero-tagline-rule {
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+.hero-tagline-sep {
+  opacity: 0.48;
+}
 .hero-intro {
   font-size: 1.125rem;
   color: var(--text-2);
   max-width: 580px;
-  margin-top: 26px;
+  margin-top: 22px;
   line-height: 1.85;
 }
 .hero-actions {
@@ -658,6 +681,31 @@ pre:focus-visible {
 }
 .hero-portrait a:hover img {
   transform: scale(1.02);
+}
+.portrait-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.portrait-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.portrait-location svg {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+.portrait-coords {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
 /* Homepage Editorial Spreads */
